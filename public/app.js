@@ -13,6 +13,7 @@
     root.querySelectorAll('[data-wa-text]').forEach(a => { a.href = wa(a.dataset.waText); a.target = '_blank'; a.rel = 'noopener'; });
   };
   linkWa();
+  const share = t => `https://api.whatsapp.com/send?text=${encodeURIComponent(t + '\n' + location.origin + '/')}`;
 
   // меню
   const burger = $('#burger'), nav = $('#nav');
@@ -83,6 +84,7 @@
       const btn = $('#calcWa');
       btn.href = items.length ? wa(`Здравствуйте! Хочу уточнить стоимость в UNICUM: ${items.map(x => x[0]).join(', ')}. Ориентировочная сумма по сайту: ${fmt(sum)} ₸. Подскажите, пожалуйста, актуальные цены и свободные места.`) : wa(T_GENERAL);
       btn.target = '_blank'; btn.rel = 'noopener';
+      const sh = $('#calcShare'); sh.hidden = !items.length; sh.href = share(`Посчитали месяц занятий в детском центре UNICUM: ${items.map(x => `${x[0]} — ${fmt(x[1])} ₸`).join(', ')}. Итого ${fmt(sum)} ₸ в месяц (по прайсу центра, точную цену уточняют).`);
     }
     form.addEventListener('change', calc); calc();
 
@@ -145,6 +147,7 @@
         ${slot ? `<p class="res-slot">${slot}</p>` : ''}
         <a class="btn main" href="${wa(msg)}" target="_blank" rel="noopener">Записаться на пробное в WhatsApp</a>
         <a class="btn sec" href="#prices" id="toCalc">Посчитать вместе с кружками</a>
+        <a class="share" href="${share(`Посмотри, что подобрали ребёнку в детском центре UNICUM: ${title}${price ? `, ${fmt(price)} ₸ ${period}` : ''}.`)}" target="_blank" rel="noopener">Поделиться с мужем или женой</a>
         <button type="button" class="again">Пройти заново</button></div>`;
       card.querySelectorAll('[data-group]').forEach(a => a.addEventListener('click', () => { gId = a.dataset.group; renderS(); }));
       $('#toCalc').addEventListener('click', () => {
