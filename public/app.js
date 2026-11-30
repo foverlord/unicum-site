@@ -90,7 +90,7 @@
     form.addEventListener('change', calc); calc();
 
     /* ---------- педагоги ---------- */
-    $('#teacherGrid').innerHTML = TE.map(t => `<article class="teacher"><div class="av" aria-hidden="true">${esc(t.name.split(' ').map(w => w[0]).slice(0, 2).join(''))}</div><h3>${esc(t.name)}</h3><p class="role">${esc(t.role)}</p>${t.facts.map(f => `<p class="fact">${esc(f)}</p>`).join('')}<blockquote lang="${t.quoteLang}">«${esc(t.quote)}»${t.tr ? `<small lang="ru">${esc(t.tr)}</small>` : ''}</blockquote></article>`).join('');
+    $('#teacherGrid').innerHTML = TE.map(t => `<article class="teacher"><div class="av" aria-hidden="true">${esc(t.name.split(' ').map(w => w[0]).slice(0, 2).join(''))}</div><h3>${esc(t.name)}</h3><p class="role">${esc(t.role)}</p><div class="facts">${t.facts.map(f => `<p class="fact">${esc(f)}</p>`).join('')}</div><blockquote lang="${t.quoteLang}">«${esc(t.quote)}»${t.tr ? `<small lang="ru">${esc(t.tr)}</small>` : ''}</blockquote></article>`).join('');
 
     /* ---------- квиз ---------- */
     const card = $('#quizCard'); let step = 0; const A = {};

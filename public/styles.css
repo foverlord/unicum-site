@@ -254,3 +254,7 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:800;font-size:17p
 .faq details .btn{margin:0 0 14px}
 .hero-free{margin:0;text-align:center}@media (min-width:1024px){.hero-free{align-self:flex-start}}
 .free{background:#fff6cc;border:2px dashed var(--yellow)}
+.steps .free{color:var(--navy)}
+.teacher blockquote{margin:0}
+@media (min-width:760px){.t-grid{grid-auto-rows:auto}.teacher{display:grid;grid-row:span 5;grid-template-rows:subgrid;gap:8px;align-content:start}.teacher .facts{align-self:start}}
+.teacher blockquote{align-self:start}
