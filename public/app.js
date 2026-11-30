@@ -6,6 +6,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const T_GENERAL = 'Здравствуйте! Хочу записаться на пробное занятие в UNICUM. Подскажите, пожалуйста, свободные дни и время.';
   const T_REQ = n => `Здравствуйте! Подскажите, пожалуйста, условия по ${n}: цена, время и возраст.`;
+  const DAT = { prep6: 'подготовке к школе, 6 часов', fullday: 'мини-саду, полный день', prodlenka: 'продлёнке', vocal: 'вокалу', creative: 'творческому кружку' };
   const linkWa = (root = document) => {
     root.querySelectorAll('[data-wa="general"]').forEach(a => { a.href = wa(T_GENERAL); a.target = '_blank'; a.rel = 'noopener'; });
     root.querySelectorAll('[data-wa-request]').forEach(a => { a.href = wa(T_REQ(a.dataset.waRequest)); a.target = '_blank'; a.rel = 'noopener'; });
@@ -30,9 +31,10 @@
     const DAYS = [['mon','Пн'],['tue','Вт'],['wed','Ср'],['thu','Чт'],['fri','Пт']];
     const jsDay = new Date().getDay(); const todayIdx = jsDay >= 1 && jsDay <= 5 ? jsDay - 1 : -1;
     let gId = 'g34', dIdx = todayIdx >= 0 ? todayIdx : 0;
-    const groups = [...S.groups.map(g => ({ id: g.id, name: g.name })), { id: 'clubs', name: 'Кружки' }, { id: 'other', name: 'Мини-сад 2–3 и 5+ лет' }];
+    const groups = [...S.groups.map(g => ({ id: g.id, name: g.name })), { id: 'clubs', name: 'Кружки' }, { id: 'other', name: '2–3 и 5+', full: 'Мини-сад 2–3 и 5+ лет' }];
+    const SHORT = { prep: 'Комплекс' };
     const gTabs = $('#groupTabs'), dTabs = $('#dayTabs'), body = $('#schedBody');
-    gTabs.innerHTML = groups.map(g => `<button role="tab" id="gt-${g.id}" data-g="${g.id}" aria-controls="schedBody">${esc(g.name)}</button>`).join('');
+    gTabs.innerHTML = groups.map(g => `<button role="tab" id="gt-${g.id}" data-g="${g.id}" aria-controls="schedBody"${SHORT[g.id] || g.full ? ` title="${esc(g.full || g.name)}" aria-label="${esc(g.full || g.name)}"` : ''}>${esc(SHORT[g.id] || g.name)}</button>`).join('');
     dTabs.innerHTML = DAYS.map(([k, l], i) => `<button role="tab" data-d="${i}" aria-controls="schedBody" class="${i === todayIdx ? 'today' : ''}">${l}</button>`).join('');
     const tabKeys = (wrap, attr, set) => wrap.addEventListener('keydown', e => {
       if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
@@ -40,6 +42,8 @@
       const n = bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length]; n.focus(); n.click();
     });
     tabKeys(gTabs); tabKeys(dTabs);
+    const segHint = () => gTabs.classList.toggle('more', gTabs.scrollLeft + gTabs.clientWidth < gTabs.scrollWidth - 4);
+    gTabs.addEventListener('scroll', segHint, { passive: true }); addEventListener('resize', segHint); requestAnimationFrame(segHint);
     gTabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { gId = b.dataset.g; renderS(); } });
     dTabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { dIdx = +b.dataset.d; renderS(); } });
     function renderS() {
@@ -49,22 +53,25 @@
       dTabs.querySelectorAll('button').forEach(b => { const on = +b.dataset.d === dIdx; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
       if (gId === 'other') { body.innerHTML = `<div class="empty">Расписание уточним в WhatsApp. <a href="${wa('Здравствуйте! Подскажите, пожалуйста, расписание мини-сада UNICUM для ребёнка 2–3 лет / 5+ лет.')}" target="_blank" rel="noopener">Спросить</a></div>`; return; }
       if (gId === 'clubs') {
-        body.innerHTML = `<div style="overflow-x:auto"><table class="clubs-t"><thead><tr><th>Кружок</th><th>Дни</th><th>Время</th><th>Цена</th></tr></thead><tbody>${P.clubs.map(c => `<tr><td><b>${esc(c.name)}</b>${c.lessons ? `<br><small>${c.lessons} занятий</small>` : ''}</td><td>${esc(c.days)}</td><td>${c.time.join('<br>')}</td><td style="white-space:nowrap">${fmt(c.price)} ₸</td></tr>`).join('')}</tbody></table></div><p class="note">Возраст группы уточните у администратора. На афише рисование указано в ср и пт, на другом плакате — вт и чт 17:30, уточняйте в WhatsApp.</p>`;
+        const ASK = ['chess', 'english', 'dance'];
+        body.innerHTML = `<div style="overflow-x:auto"><table class="clubs-t"><thead><tr><th>Кружок</th><th class="d-col">Дни</th><th>Время</th><th>Цена</th></tr></thead><tbody>${P.clubs.map(c => `<tr><td><b>${esc(c.name)}</b><small class="d-m nw">${esc(c.days)}</small>${c.lessons ? `<small class="blk">${c.lessons} занятий</small>` : ''}</td><td class="nw d-col">${esc(c.days)}</td><td class="nw">${c.time.join('<br>')}${ASK.includes(c.id) ? '<br><small class="ask">время уточняйте у&nbsp;администратора</small>' : ''}</td><td class="nw">${fmt(c.price)} ₸</td></tr>`).join('')}</tbody></table></div><p class="note">Возраст группы уточните у администратора. На афише рисование указано в ср и пт, на другом плакате — вт и чт 17:30, уточняйте в WhatsApp.</p>`;
         return;
       }
       const g = S.groups.find(x => x.id === gId), dk = DAYS[dIdx][0];
-      const list = `<div class="chips-only">${g.slots.map(s => `<div class="slot"><div class="slot-h"><b>${s.time}</b><span>${esc(s.label)}</span></div>${s.days[dk].length > 1 ? `<ol>${s.days[dk].map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : `<p style="margin:0">${esc(s.days[dk][0])}</p>`}</div>`).join('')}</div>`;
+      const list = `<div class="chips-only">${g.slots.map(s => `<div class="slot"><div class="slot-h"><b>${s.time}</b><span>${esc(s.label)}</span></div>${s.days[dk].length > 1 ? `<ol>${s.days[dk].map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : s.days[dk][0] === s.label ? '' : `<p style="margin:0">${esc(s.days[dk][0])}</p>`}</div>`).join('')}</div>`;
       const week = `<div class="week" role="table" aria-label="${esc(g.name)}, неделя"><div class="wh">Время</div>${DAYS.map(([k, l], i) => `<div class="wh${i === todayIdx ? ' today' : ''}">${l}</div>`).join('')}${g.slots.map(s => `<div class="wt">${s.time}<br><small>${esc(s.label)}</small></div>${DAYS.map(([k], i) => `<div class="wd${i === todayIdx ? ' today' : ''}">${s.days[k].length > 1 ? `<ol>${s.days[k].map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : esc(s.days[k][0])}</div>`).join('')}`).join('')}</div>`;
       body.innerHTML = list + week;
     }
     renderS();
+    const fab = $('.wa-float');
+    if (fab && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => fab.classList.toggle('off', e.isIntersecting && innerWidth < 1024), { rootMargin: '0px 0px 20px 0px' }).observe(body);
     document.querySelectorAll('[data-group]').forEach(a => a.addEventListener('click', () => { gId = a.dataset.group; renderS(); }));
 
     /* ---------- калькулятор ---------- */
     const mainOpts = [...P.main.map(m => ({ id: m.id, name: m.name, price: m.price, sub: m.period })), { id: 'none', name: 'Без основной программы', price: 0, sub: 'только кружки' }];
     $('#mainOpts').innerHTML = mainOpts.map((m, i) => `<label class="opt"><input type="radio" name="main" value="${m.id}" ${i === 1 ? 'checked' : ''}><span class="box"></span><span class="nm">${esc(m.name)}<small>${esc(m.sub)}</small></span><span class="pr">${m.price ? fmt(m.price) + ' ₸' : '—'}</span></label>`).join('');
     $('#clubOpts').innerHTML = P.clubs.map(c => `<label class="opt"><input type="checkbox" name="club" value="${c.id}"><span class="box"></span><span class="nm">${esc(c.name)}<small>${esc(c.days)}${c.lessons ? ` · ${c.lessons} занятий` : ''}</small></span><span class="pr">${fmt(c.price)} ₸</span></label>`).join('');
-    $('#reqOpts').innerHTML = P.onRequest.map(o => `<div class="opt" aria-disabled="true"><span class="nm">${esc(o.name)}</span><span class="pr">по запросу</span><a href="${wa(T_REQ(o.name.toLowerCase()))}" target="_blank" rel="noopener">Спросить</a></div>`).join('');
+    $('#reqOpts').innerHTML = P.onRequest.map(o => `<div class="opt" aria-disabled="true"><span class="nm">${esc(o.name)}</span><span class="pr">по запросу</span><a href="${wa(T_REQ(DAT[o.id] || o.name.toLowerCase()))}" target="_blank" rel="noopener">Спросить</a></div>`).join('');
     const form = $('#calcForm');
     function calc() {
       const m = mainOpts.find(x => x.id === form.main.value);
@@ -134,7 +141,7 @@
       card.innerHTML = `<div class="res"><div class="q-top"><span>Готово</span><span>${esc(ageT)} · ${esc(goalT.toLowerCase())} · ${esc(timeO.t.toLowerCase())}</span></div><div class="bar"><i style="width:100%"></i></div>
         <span class="tag">Мы рекомендуем начать с</span><h3>${esc(title)}</h3>
         ${items.length ? `<ul class="ticks">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}${clubs}
-        ${price ? `<div class="res-price"><span>${esc(period)}</span><b>${fmt(price)} ₸</b></div>` : key === 'prodlenka' ? `<div class="res-price"><span>${esc(period)}</span><b>по запросу</b></div>` : ''}
+        ${price ? `<div class="res-price"><span>${esc(period)}</span><b>${fmt(price)} ₸</b></div><p class="res-note">по прайсу центра, актуальную цену уточняйте</p>` : key === 'prodlenka' ? `<div class="res-price"><span>${esc(period)}</span><b>по запросу</b></div>` : ''}
         ${slot ? `<p class="res-slot">${slot}</p>` : ''}
         <a class="btn main" href="${wa(msg)}" target="_blank" rel="noopener">Записаться на пробное в WhatsApp</a>
         <a class="btn sec" href="#prices" id="toCalc">Посчитать вместе с кружками</a>

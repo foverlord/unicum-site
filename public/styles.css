@@ -60,7 +60,8 @@ mark{background:var(--yellow);color:var(--navy);padding:0 8px;border-radius:12px
 .age{color:var(--blue);font-weight:700;font-size:14px}
 .ticks{list-style:none;padding:0;margin:0;display:grid;gap:6px}.ticks li{padding-left:26px;position:relative;font-size:15px}
 .ticks li:before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E") center/12px no-repeat}
-.price-line{margin-top:auto!important;font-size:15px}.price-line b{font-size:20px}
+.price-line{font-size:15px}
+.prog-foot{margin-top:auto;padding-top:8px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.price-line b{font-size:20px}
 .link{font-weight:700}
 .club-chips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}.club-chips li{background:var(--sky);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
 /* quiz */
@@ -141,7 +142,7 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:800;font-size:17p
 .av{width:56px;height:56px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-weight:800;font-size:20px}
 .teacher h3{font-size:18px}.teacher .role{color:var(--blue);font-weight:700;font-size:14px;margin:0}
 .teacher .fact{margin:0;font-weight:700}
-.teacher blockquote{margin:4px 0 0;padding:10px 14px;background:var(--sky);border-radius:14px;font-style:italic}.teacher blockquote small{display:block;font-style:normal;color:var(--soft);margin-top:4px}
+.teacher blockquote{margin:auto 0 0;padding:10px 14px;background:var(--sky);border-radius:14px;font-style:italic}.teacher blockquote small{display:block;font-style:normal;color:var(--soft);margin-top:4px}
 /* reviews */
 .rev-card{text-align:center;border:2px solid var(--yellow)}.stars{color:var(--yellow);font-size:28px;margin:0;letter-spacing:4px}.rev-num{font-size:22px;margin:4px 0}
 /* contacts */
@@ -190,3 +191,19 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:800;font-size:17p
   .hero-text,.hero-media{display:contents}
   .kicker{order:1;align-self:flex-start}.display{order:2}.sub{order:3}.hero-photo{order:4}.perks{order:5}.cta{order:6}.stats{order:7}
 }
+
+/* fixes 2026-11-30 */
+.days[hidden],.seg[hidden]{display:none!important}
+.sched-body{padding-bottom:88px}
+.clubs-t .nw{white-space:nowrap}.clubs-t .ask{white-space:normal;display:inline-block;max-width:150px;color:var(--soft);font-size:12px;line-height:1.3;margin-top:4px}
+.slot-h:last-child{margin-bottom:0}
+.seg{position:relative}.seg.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
+.stats .pre{display:block}
+.res-note{margin:-8px 0 0;font-size:12px;color:var(--soft);text-align:right}
+.center{text-align:center}
+#clubOpts{grid-auto-rows:1fr}
+#mainOpts .opt:last-child:nth-child(odd){grid-column:1/-1}
+.wa-float{transition:opacity .2s,transform .2s}.wa-float.off{opacity:0;transform:scale(.6);pointer-events:none}
+.clubs-t .d-m{display:none}
+@media (max-width:759px){.clubs-t .d-col{display:none}.clubs-t .d-m{display:block;font-weight:700;color:var(--blue);margin-top:2px}.clubs-t{font-size:14px}.clubs-t th,.clubs-t td{padding:10px 6px}}
+.clubs-t .blk{display:block}
