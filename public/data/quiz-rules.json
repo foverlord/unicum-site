@@ -12,7 +12,7 @@
   ],
   "clubsByTime": {
     "morning":["karate"],
-    "day":["chess","english","kazakh","art"],
+    "day":["chess","english","kazakh"],
     "evening":["dombyra","dance","art","english"],
     "any":["chess","english","kazakh","art","dombyra","karate","dance","logoped","tutor"]
   },
