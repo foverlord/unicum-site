@@ -207,3 +207,14 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:800;font-size:17p
 .clubs-t .d-m{display:none}
 @media (max-width:759px){.clubs-t .d-col{display:none}.clubs-t .d-m{display:block;font-weight:700;color:var(--blue);margin-top:2px}.clubs-t{font-size:14px}.clubs-t th,.clubs-t td{padding:10px 6px}}
 .clubs-t .blk{display:block}
+/* contacts v2 */
+.contacts .c-grid{display:grid;gap:16px;margin-top:20px}
+.c-card{display:flex;flex-direction:column;gap:18px}
+.contacts .c-list{margin:0;display:grid;grid-template-columns:1fr;gap:14px}.contacts .c-list li{font-size:16px}.contacts .c-list b{margin-bottom:2px}
+.contacts .entrance{margin:0;max-width:none;display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;background:var(--sky);border-radius:18px;padding:10px}
+.contacts .entrance img{border-radius:12px;width:150px;height:auto}
+.contacts .entrance figcaption{margin:0;font-weight:500;font-size:15px}.contacts .entrance figcaption b{display:block;font-size:13px;color:var(--soft);margin-bottom:2px}
+.c-cta{display:grid;gap:10px}.c-cta .btn{width:100%}
+.map{min-height:340px}.map iframe{height:100%;min-height:340px}
+@media (min-width:600px){.contacts .c-list{grid-template-columns:1fr 1fr}.contacts .c-list .c-wide{grid-column:1/-1}.c-cta{grid-template-columns:1fr 1fr}}
+@media (min-width:1024px){.contacts .c-grid{grid-template-columns:1fr 1.15fr;align-items:stretch}.map iframe{height:100%;min-height:0}}
