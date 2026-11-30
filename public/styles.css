@@ -238,3 +238,19 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:800;font-size:17p
 .c-cta .c-wa{grid-column:1/-1}
 .share{display:block;text-align:center;margin-top:10px;font-weight:700;font-size:14px;color:var(--blue)}
 .share[hidden]{display:none}
+/* правки 2026-11-30 (25 пунктов) */
+.wa-float{position:static;width:54px;height:54px}
+.fab{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:10px;transition:opacity .2s,transform .2s}
+.fab.off{opacity:0;transform:scale(.6);pointer-events:none}
+.fab-b{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.25);text-decoration:none}
+.fab-b.ig{background:linear-gradient(45deg,#f9a825,#e4405f 50%,#8a3ab9)}
+.fab-b.gis{background:#2fad48;color:#fff;font-size:13px;letter-spacing:-.2px}
+.free{display:inline-block;margin:14px 0 0;padding:10px 16px;border-radius:14px;background:var(--yellow);font-weight:600;font-size:16px}
+.free b{font-weight:900}.free.sm{font-size:15px;padding:8px 12px;margin-top:8px}
+.shifts{display:grid;gap:16px;margin-top:20px}
+.shift{padding:20px}.shift h3{margin:0 0 6px;font-size:19px}.shift h3 small{display:block;color:var(--blue);font-size:15px;font-weight:700}
+.shift .tl{margin-top:12px}.shift .btn{margin-top:4px}
+@media (min-width:760px){.shifts{grid-template-columns:1fr 1fr}.shift .tl li{grid-template-columns:1fr;gap:4px}}
+.faq details .btn{margin:0 0 14px}
+.hero-free{margin:0;text-align:center}@media (min-width:1024px){.hero-free{align-self:flex-start}}
+.free{background:#fff6cc;border:2px dashed var(--yellow)}

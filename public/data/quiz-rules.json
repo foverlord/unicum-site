@@ -7,18 +7,18 @@
       {"v":"minisad","t":"Мини-сад","s":"развитие и режим дня"},{"v":"prep","t":"Подготовка к школе","s":"к 1 классу"},
       {"v":"club","t":"Кружок","s":"хобби"},{"v":"prodlenka","t":"Продлёнка","s":"после школы"},{"v":"unknown","t":"Не знаю, подскажите","s":"поможем выбрать","wide":true}]},
     {"id":"time","title":"Когда удобно заниматься?","label":"Время","options":[
-      {"v":"morning","t":"Утро","s":"до 13:00"},{"v":"day","t":"День","s":"12:30–14:00"},{"v":"evening","t":"Вечер","s":"17:30–20:30"},{"v":"any","t":"Не важно","s":""}],
+      {"v":"morning","t":"Утро","s":"8:45–13:00"},{"v":"day","t":"День","s":"13:40–17:30"},{"v":"evening","t":"Вечер","s":"17:30–20:30"},{"v":"any","t":"Кружки","s":"по расписанию кружков"}],
      "extra":{"when":{"goal":"prep"},"id":"lang","title":"Язык группы","options":[{"v":"ru","t":"Русский"},{"v":"kk","t":"Казахский"}]}}
   ],
   "clubsByTime": {
-    "morning":["chess","english","kazakh","art","piano"],
-    "day":["chess","english","kazakh","art","piano"],
-    "evening":["dombyra","karate","dance","art","piano"],
-    "any":["chess","english","kazakh","art","piano","dombyra","karate","dance"]
+    "morning":["karate"],
+    "day":["chess","english","kazakh","art"],
+    "evening":["dombyra","dance","art","english"],
+    "any":["chess","english","kazakh","art","dombyra","karate","dance","logoped","tutor"]
   },
   "clubsNote": "Возраст группы уточните у администратора",
   "results": {
-    "minisad": {"title":"Мини-сад","items":["Небольшие группы, до 10 детей","Логика, моторика, музыка, Lego Land","Гимнастика каждое утро 09:00–09:15"],"price":79000,"period":"в месяц, 4 часа","schedule":true},
+    "minisad": {"title":"Мини-сад","items":["Небольшие группы, до 10 детей","Логика, моторика, музыка, Lego Land","Гимнастика каждое утро 08:45–09:00"],"price":79000,"period":"в месяц, 4 часа","schedule":true},
     "prep": {"title":"Подготовка к школе «Комплекс»","items":["Чтение, письмо, математика, логика","Занятия с логопедом — бесплатно","Две группы: на русском и на казахском"],"price":79000,"period":"в месяц, 4 часа","schedule":"prep"},
     "clubs": {"title":"Кружки UNICUM","items":[],"price":null},
     "prodlenka": {"title":"Продлёнка","items":["После школы делаем домашние задания вместе с педагогом"],"price":null,"period":"цену и время уточним в WhatsApp"},

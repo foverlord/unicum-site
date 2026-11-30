@@ -6,7 +6,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const T_GENERAL = 'Здравствуйте! Хочу записаться на пробное занятие в UNICUM. Подскажите, пожалуйста, свободные дни и время.';
   const T_REQ = n => `Здравствуйте! Подскажите, пожалуйста, условия по ${n}: цена, время и возраст.`;
-  const DAT = { prep6: 'подготовке к школе, 6 часов', fullday: 'мини-саду, полный день', prodlenka: 'продлёнке', vocal: 'вокалу', creative: 'творческому кружку' };
+  const DAT = { prepAll: 'подготовке к школе (4 часа, 6 часов, полный день)', minisadAll: 'мини-саду (4 часа, 6 часов, полный день)', prodlenka: 'продлёнке', vocal: 'вокалу', creative: 'творческому кружку' };
   const linkWa = (root = document) => {
     root.querySelectorAll('[data-wa="general"]').forEach(a => { a.href = wa(T_GENERAL); a.target = '_blank'; a.rel = 'noopener'; });
     root.querySelectorAll('[data-wa-request]').forEach(a => { a.href = wa(T_REQ(a.dataset.waRequest)); a.target = '_blank'; a.rel = 'noopener'; });
@@ -26,7 +26,7 @@
   const get = n => fetch(`data/${n}.json`).then(r => r.json());
   Promise.all(['prices', 'schedule', 'quiz-rules', 'teachers'].map(get)).then(([P, S, Q, TE]) => {
     const club = id => P.clubs.find(c => c.id === id);
-    $('#clubChips').innerHTML = P.clubs.map(c => `<li>${esc(c.name.replace(' (ритмическая гимнастика)', ''))}</li>`).join('');
+    $('#clubChips').innerHTML = P.clubs.map(c => `<li>${esc(c.name.replace(/ \(.*\)$/, ''))}</li>`).join('');
 
     /* ---------- расписание ---------- */
     const DAYS = [['mon','Пн'],['tue','Вт'],['wed','Ср'],['thu','Чт'],['fri','Пт']];
@@ -54,8 +54,9 @@
       dTabs.querySelectorAll('button').forEach(b => { const on = +b.dataset.d === dIdx; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
       if (gId === 'other') { body.innerHTML = `<div class="empty">Расписание уточним в WhatsApp. <a href="${wa('Здравствуйте! Подскажите, пожалуйста, расписание мини-сада UNICUM для ребёнка 2–3 лет / 5+ лет.')}" target="_blank" rel="noopener">Спросить</a></div>`; return; }
       if (gId === 'clubs') {
-        const ASK = ['chess', 'english', 'dance'];
-        body.innerHTML = `<div style="overflow-x:auto"><table class="clubs-t"><thead><tr><th>Кружок</th><th class="d-col">Дни</th><th>Время</th><th>Цена</th></tr></thead><tbody>${P.clubs.map(c => `<tr><td><b>${esc(c.name)}</b><small class="d-m nw">${esc(c.days)}</small>${c.lessons ? `<small class="blk">${c.lessons} занятий</small>` : ''}</td><td class="nw d-col">${esc(c.days)}</td><td class="nw">${c.time.join('<br>')}${ASK.includes(c.id) ? '<br><small class="ask">время уточняйте у&nbsp;администратора</small>' : ''}</td><td class="nw">${fmt(c.price)} ₸</td></tr>`).join('')}</tbody></table></div><p class="note">Возраст группы уточните у администратора. На афише рисование указано в ср и пт, на другом плакате — вт и чт 17:30, уточняйте в WhatsApp.</p>`;
+        const ASK = ['english', 'dance', 'logoped', 'tutor'];
+        const pr = c => c.price ? fmt(c.price) + ' ₸' : esc(c.priceText || 'по запросу');
+        body.innerHTML = `<div style="overflow-x:auto"><table class="clubs-t"><thead><tr><th>Кружок</th><th class="d-col">Дни</th><th>Время</th><th>Цена</th></tr></thead><tbody>${P.clubs.map(c => `<tr><td><b>${esc(c.name)}</b><small class="d-m nw">${esc(c.days)}</small>${c.lessons ? `<small class="blk">${c.lessons} занятий</small>` : ''}</td><td class="nw d-col">${esc(c.days)}</td><td class="nw">${c.time.join('<br>')}${ASK.includes(c.id) && c.time.length ? '<br>' : ''}${ASK.includes(c.id) ? '<small class="ask">время уточняйте у&nbsp;администратора</small>' : ''}</td><td class="nw">${pr(c)}</td></tr>`).join('')}</tbody></table></div><p class="note">Возраст группы уточните у администратора.</p>`;
         return;
       }
       const g = S.groups.find(x => x.id === gId), dk = DAYS[dIdx][0];
@@ -64,15 +65,15 @@
       body.innerHTML = list + week;
     }
     renderS();
-    const fab = $('.wa-float');
+    const fab = $('.fab');
     if (fab && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => fab.classList.toggle('off', e.isIntersecting && innerWidth < 1024), { rootMargin: '0px 0px 20px 0px' }).observe(body);
     document.querySelectorAll('[data-group]').forEach(a => a.addEventListener('click', () => { gId = a.dataset.group; renderS(); }));
 
     /* ---------- калькулятор ---------- */
     const mainOpts = [...P.main.map(m => ({ id: m.id, name: m.name, price: m.price, sub: m.period })), { id: 'none', name: 'Без основной программы', price: 0, sub: 'только кружки' }];
     $('#mainOpts').innerHTML = mainOpts.map((m, i) => `<label class="opt"><input type="radio" name="main" value="${m.id}" ${i === 1 ? 'checked' : ''}><span class="box"></span><span class="nm">${esc(m.name)}<small>${esc(m.sub)}</small></span><span class="pr">${m.price ? fmt(m.price) + ' ₸' : '—'}</span></label>`).join('');
-    $('#clubOpts').innerHTML = P.clubs.map(c => `<label class="opt"><input type="checkbox" name="club" value="${c.id}"><span class="box"></span><span class="nm">${esc(c.name)}<small>${esc(c.days)}${c.lessons ? ` · ${c.lessons} занятий` : ''}</small></span><span class="pr">${fmt(c.price)} ₸</span></label>`).join('');
-    $('#reqOpts').innerHTML = P.onRequest.map(o => `<div class="opt" aria-disabled="true"><span class="nm">${esc(o.name)}</span><span class="pr">по запросу</span><a href="${wa(T_REQ(DAT[o.id] || o.name.toLowerCase()))}" target="_blank" rel="noopener">Спросить</a></div>`).join('');
+    $('#clubOpts').innerHTML = P.clubs.filter(c => c.price).map(c => `<label class="opt"><input type="checkbox" name="club" value="${c.id}"><span class="box"></span><span class="nm">${esc(c.name)}<small>${esc(c.days)}${c.lessons ? ` · ${c.lessons} занятий` : ''}</small></span><span class="pr">${fmt(c.price)} ₸</span></label>`).join('');
+    $('#reqOpts').innerHTML = [...P.onRequest, ...P.clubs.filter(c => !c.price)].map(o => `<div class="opt" aria-disabled="true"><span class="nm">${esc(o.name)}</span><span class="pr">${esc(o.priceText || 'по запросу')}</span><a href="${wa(T_REQ(DAT[o.id] || o.name.toLowerCase()))}" target="_blank" rel="noopener">Спросить</a></div>`).join('');
     const form = $('#calcForm');
     function calc() {
       const m = mainOpts.find(x => x.id === form.main.value);
@@ -134,8 +135,9 @@
       if (key === 'prep') { slot = `Занятия: 09:00–12:00, клубы 12:30–13:30. <a href="#schedule" data-group="prep">Смотреть расписание</a>`; if (t === 'evening') slot += ' Основные занятия — утром, вечером можно добавить кружок.'; }
       if (key === 'clubs' || key === 'school') {
         const ids = Q.clubsByTime[t] || Q.clubsByTime.any;
-        const timeFilter = c => t === 'evening' ? c.time.filter(x => +x.slice(0, 2) >= 17) : t === 'any' ? c.time : c.time.filter(x => x.startsWith('13'));
-        clubs = `<ul class="res-clubs">${ids.map(club).map(c => `<li><b>${esc(c.name)}</b><span>${timeFilter(c)[0] || c.time[0]} · ${fmt(c.price)} ₸</span></li>`).join('')}</ul><p class="note">${esc(Q.clubsNote)}.</p>`;
+        const h = x => +x.slice(0, 2) + +x.slice(3, 5) / 60;
+        const timeFilter = c => t === 'evening' ? c.time.filter(x => h(x) >= 17.5) : t === 'morning' ? c.time.filter(x => h(x) < 13) : t === 'day' ? c.time.filter(x => h(x) >= 13 && h(x) < 17.5) : c.time;
+        clubs = `<ul class="res-clubs">${ids.map(club).map(c => `<li><b>${esc(c.name)}</b><span>${timeFilter(c)[0] || c.time[0] || 'время уточняйте'} · ${c.price ? fmt(c.price) + ' ₸' : esc(c.priceText || 'по запросу')}</span></li>`).join('')}</ul><p class="note">${esc(Q.clubsNote)}.</p>`;
       }
       if (key === 'school') clubs += `<p class="res-slot">Продлёнка: после школы делаем домашние задания вместе с педагогом. Цену и время уточним в WhatsApp.</p>`;
       const ageT = opt('age', A.age).t, goalT = opt('goal', A.goal).t, timeO = opt('time', A.time), timeT = timeO.t + (timeO.s ? ` (${timeO.s})` : '');
