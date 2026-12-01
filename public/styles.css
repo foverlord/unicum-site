@@ -97,7 +97,7 @@ mark{background:var(--yellow);color:var(--navy);padding:0 8px;border-radius:12px
 .seg button,.days button{flex:none;font:inherit;font-weight:700;font-size:14px;border:2px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:42px}
 .seg button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 .days button[aria-selected=true]{background:var(--yellow);border-color:var(--yellow)}
-.days button.today:after{content:" · сегодня";font-weight:600;font-size:12px}
+.days button.today:after{content:" · " attr(data-today);font-weight:600;font-size:12px}
 .slot{border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
 .slot-h{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}.slot-h b{color:var(--blue);font-size:15px;white-space:nowrap}.slot-h span{color:var(--soft);font-size:14px}
 .slot ol{margin:0;padding-left:22px}.slot li{padding:2px 0}

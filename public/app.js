@@ -1,20 +1,24 @@
 (() => {
-  const C = window.UNICUM_CONFIG;
+  const C = window.UNICUM_CONFIG, _ = (k, v) => I18N.t(k, v);
   const wa = t => `https://api.whatsapp.com/send?phone=${C.waPhone}&text=${encodeURIComponent(t)}`;
   const fmt = n => n.toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const T_GENERAL = 'Здравствуйте! Хочу записаться на пробное занятие в UNICUM. Подскажите, пожалуйста, свободные дни и время.';
-  const T_REQ = n => `Здравствуйте! Подскажите, пожалуйста, условия по ${n}: цена, время и возраст.`;
-  const DAT = { prepAll: 'подготовке к школе (4 часа, 6 часов, полный день)', minisadAll: 'мини-саду (4 часа, 6 часов, полный день)', prodlenka: 'продлёнке', vocal: 'вокалу', creative: 'творческому кружку' };
+  const T_GENERAL = () => _('app.wa.general');
+  const T_REQ = n => _('app.wa.req', { n });
+  const DAT = id => _('app.req.' + id);
   const linkWa = (root = document) => {
-    root.querySelectorAll('[data-wa="general"]').forEach(a => { a.href = wa(T_GENERAL); a.target = '_blank'; a.rel = 'noopener'; });
+    root.querySelectorAll('[data-wa="general"]').forEach(a => { a.href = wa(T_GENERAL()); a.target = '_blank'; a.rel = 'noopener'; });
     root.querySelectorAll('[data-wa-request]').forEach(a => { a.href = wa(T_REQ(a.dataset.waRequest)); a.target = '_blank'; a.rel = 'noopener'; });
     root.querySelectorAll('[data-wa-text]').forEach(a => { a.href = wa(a.dataset.waText); a.target = '_blank'; a.rel = 'noopener'; });
   };
-  linkWa();
   const share = t => `https://api.whatsapp.com/send?text=${encodeURIComponent(t + '\n' + location.origin + '/')}`;
 
+  const NAMES = ['prices', 'schedule', 'quiz-rules', 'teachers'];
+  const get = n => fetch(`data/${n}.json`).then(r => r.json());
+  const dataP = Promise.all(NAMES.map(get));
+  Promise.all([I18N.ready, dataP]).then(([, raw]) => {
+    linkWa();
   // меню
   const burger = $('#burger'), nav = $('#nav');
   burger.addEventListener('click', () => { const o = nav.classList.toggle('open'); burger.setAttribute('aria-expanded', o); });
@@ -22,21 +26,19 @@
   const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
   navLinks.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) io.observe(s); });
-
-  const get = n => fetch(`data/${n}.json`).then(r => r.json());
-  Promise.all(['prices', 'schedule', 'quiz-rules', 'teachers'].map(get)).then(([P, S, Q, TE]) => {
+    const [P, S, Q, TE] = raw.map((d, i) => I18N.loc(d, NAMES[i]));
     const club = id => P.clubs.find(c => c.id === id);
     $('#clubChips').innerHTML = P.clubs.map(c => `<li>${esc(c.name.replace(/ \(.*\)$/, ''))}</li>`).join('');
 
     /* ---------- расписание ---------- */
-    const DAYS = [['mon','Пн'],['tue','Вт'],['wed','Ср'],['thu','Чт'],['fri','Пт']];
+    const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri'].map(k => [k, _('app.day.' + k)]);
     const jsDay = new Date().getDay(); const todayIdx = jsDay >= 1 && jsDay <= 5 ? jsDay - 1 : -1;
     let gId = 'g34', dIdx = todayIdx >= 0 ? todayIdx : 0;
-    const groups = [...S.groups.map(g => ({ id: g.id, name: g.name })), { id: 'clubs', name: 'Кружки' }, { id: 'other', name: '2–3 и 5+', full: 'Мини-сад 2–3 и 5+ лет' }];
-    const SHORT = { prep: 'Комплекс' };
+    const groups = [...S.groups.map(g => ({ id: g.id, name: g.name })), { id: 'clubs', name: _('app.grp.clubs') }, { id: 'other', name: _('app.grp.otherShort'), full: _('app.grp.otherFull') }];
+    const SHORT = { prep: _('app.grp.prepShort') };
     const gTabs = $('#groupTabs'), dTabs = $('#dayTabs'), body = $('#schedBody');
     gTabs.innerHTML = groups.map(g => `<button role="tab" id="gt-${g.id}" data-g="${g.id}" aria-controls="schedBody"${SHORT[g.id] || g.full ? ` title="${esc(g.full || g.name)}" aria-label="${esc(g.full || g.name)}"` : ''}>${esc(SHORT[g.id] || g.name)}</button>`).join('');
-    dTabs.innerHTML = DAYS.map(([k, l], i) => `<button role="tab" data-d="${i}" aria-controls="schedBody" class="${i === todayIdx ? 'today' : ''}">${l}</button>`).join('');
+    dTabs.innerHTML = DAYS.map(([k, l], i) => `<button role="tab" data-d="${i}" aria-controls="schedBody" class="${i === todayIdx ? 'today' : ''}" data-today="${esc(_('app.today'))}">${l}</button>`).join('');
     const tabKeys = (wrap, attr, set) => wrap.addEventListener('keydown', e => {
       if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
       const bs = [...wrap.querySelectorAll('button')]; const i = bs.indexOf(document.activeElement); if (i < 0) return;
@@ -52,16 +54,16 @@
       const isGroup = S.groups.some(g => g.id === gId);
       dTabs.hidden = !isGroup;
       dTabs.querySelectorAll('button').forEach(b => { const on = +b.dataset.d === dIdx; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
-      if (gId === 'other') { body.innerHTML = `<div class="empty">Расписание уточним в WhatsApp. <a href="${wa('Здравствуйте! Подскажите, пожалуйста, расписание мини-сада UNICUM для ребёнка 2–3 лет / 5+ лет.')}" target="_blank" rel="noopener">Спросить</a></div>`; return; }
+      if (gId === 'other') { body.innerHTML = `<div class="empty">${esc(_('app.sched.other'))} <a href="${wa(_('app.wa.otherSched'))}" target="_blank" rel="noopener">${esc(_('app.ask'))}</a></div>`; return; }
       if (gId === 'clubs') {
         const ASK = ['english', 'dance', 'logoped', 'tutor'];
-        const pr = c => c.price ? fmt(c.price) + ' ₸' : esc(c.priceText || 'по запросу');
-        body.innerHTML = `<div style="overflow-x:auto"><table class="clubs-t"><thead><tr><th>Кружок</th><th class="d-col">Дни</th><th>Время</th><th>Цена</th></tr></thead><tbody>${P.clubs.map(c => `<tr><td><b>${esc(c.name)}</b><small class="d-m nw">${esc(c.days)}</small>${c.lessons ? `<small class="blk">${c.lessons} занятий</small>` : ''}</td><td class="nw d-col">${esc(c.days)}</td><td class="nw">${c.time.join('<br>')}${ASK.includes(c.id) && c.time.length ? '<br>' : ''}${ASK.includes(c.id) ? '<small class="ask">время уточняйте у&nbsp;администратора</small>' : ''}</td><td class="nw">${pr(c)}</td></tr>`).join('')}</tbody></table></div><p class="note">Возраст группы уточните у администратора.</p>`;
+        const pr = c => c.price ? fmt(c.price) + ' ₸' : esc(c.priceText || _('app.onRequest'));
+        body.innerHTML = `<div style="overflow-x:auto"><table class="clubs-t"><thead><tr><th>${esc(_('app.tbl.club'))}</th><th class="d-col">${esc(_('app.tbl.days'))}</th><th>${esc(_('app.tbl.time'))}</th><th>${esc(_('app.tbl.price'))}</th></tr></thead><tbody>${P.clubs.map(c => `<tr><td><b>${esc(c.name)}</b><small class="d-m nw">${esc(c.days)}</small>${c.lessons ? `<small class="blk">${esc(_('app.lessons', { n: c.lessons }))}</small>` : ''}</td><td class="nw d-col">${esc(c.days)}</td><td class="nw">${c.time.join('<br>')}${ASK.includes(c.id) && c.time.length ? '<br>' : ''}${ASK.includes(c.id) ? `<small class="ask">${esc(_('app.askTime'))}</small>` : ''}</td><td class="nw">${pr(c)}</td></tr>`).join('')}</tbody></table></div><p class="note">${esc(_('app.tbl.age'))}</p>`;
         return;
       }
       const g = S.groups.find(x => x.id === gId), dk = DAYS[dIdx][0];
       const list = `<div class="chips-only">${g.slots.map(s => `<div class="slot"><div class="slot-h"><b>${s.time}</b><span>${esc(s.label)}</span></div>${s.days[dk].length > 1 ? `<ol>${s.days[dk].map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : s.days[dk][0] === s.label ? '' : `<p style="margin:0">${esc(s.days[dk][0])}</p>`}</div>`).join('')}</div>`;
-      const week = `<div class="week" role="table" aria-label="${esc(g.name)}, неделя"><div class="wh">Время</div>${DAYS.map(([k, l], i) => `<div class="wh${i === todayIdx ? ' today' : ''}">${l}</div>`).join('')}${g.slots.map(s => `<div class="wt">${s.time}<br><small>${esc(s.label)}</small></div>${DAYS.map(([k], i) => `<div class="wd${i === todayIdx ? ' today' : ''}">${s.days[k].length > 1 ? `<ol>${s.days[k].map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : esc(s.days[k][0])}</div>`).join('')}`).join('')}</div>`;
+      const week = `<div class="week" role="table" aria-label="${esc(_('app.week.aria', { name: g.name }))}"><div class="wh">${esc(_('app.tbl.time'))}</div>${DAYS.map(([k, l], i) => `<div class="wh${i === todayIdx ? ' today' : ''}">${l}</div>`).join('')}${g.slots.map(s => `<div class="wt">${s.time}<br><small>${esc(s.label)}</small></div>${DAYS.map(([k], i) => `<div class="wd${i === todayIdx ? ' today' : ''}">${s.days[k].length > 1 ? `<ol>${s.days[k].map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : esc(s.days[k][0])}</div>`).join('')}`).join('')}</div>`;
       body.innerHTML = list + week;
     }
     renderS();
@@ -70,10 +72,10 @@
     document.querySelectorAll('[data-group]').forEach(a => a.addEventListener('click', () => { gId = a.dataset.group; renderS(); }));
 
     /* ---------- калькулятор ---------- */
-    const mainOpts = [...P.main.map(m => ({ id: m.id, name: m.name, price: m.price, sub: m.period })), { id: 'none', name: 'Без основной программы', price: 0, sub: 'только кружки' }];
+    const mainOpts = [...P.main.map(m => ({ id: m.id, name: m.name, price: m.price, sub: m.period })), { id: 'none', name: _('app.calc.noMain'), price: 0, sub: _('app.calc.onlyClubs') }];
     $('#mainOpts').innerHTML = mainOpts.map((m, i) => `<label class="opt"><input type="radio" name="main" value="${m.id}" ${i === 1 ? 'checked' : ''}><span class="box"></span><span class="nm">${esc(m.name)}<small>${esc(m.sub)}</small></span><span class="pr">${m.price ? fmt(m.price) + ' ₸' : '—'}</span></label>`).join('');
-    $('#clubOpts').innerHTML = P.clubs.filter(c => c.price).map(c => `<label class="opt"><input type="checkbox" name="club" value="${c.id}"><span class="box"></span><span class="nm">${esc(c.name)}<small>${esc(c.days)}${c.lessons ? ` · ${c.lessons} занятий` : ''}</small></span><span class="pr">${fmt(c.price)} ₸</span></label>`).join('');
-    $('#reqOpts').innerHTML = [...P.onRequest, ...P.clubs.filter(c => !c.price)].map(o => `<div class="opt" aria-disabled="true"><span class="nm">${esc(o.name)}</span><span class="pr">${esc(o.priceText || 'по запросу')}</span><a href="${wa(T_REQ(DAT[o.id] || o.name.toLowerCase()))}" target="_blank" rel="noopener">Спросить</a></div>`).join('');
+    $('#clubOpts').innerHTML = P.clubs.filter(c => c.price).map(c => `<label class="opt"><input type="checkbox" name="club" value="${c.id}"><span class="box"></span><span class="nm">${esc(c.name)}<small>${esc(c.days)}${c.lessons ? ` · ${esc(_('app.lessons', { n: c.lessons }))}` : ''}</small></span><span class="pr">${fmt(c.price)} ₸</span></label>`).join('');
+    $('#reqOpts').innerHTML = [...P.onRequest, ...P.clubs.filter(c => !c.price)].map(o => `<div class="opt" aria-disabled="true"><span class="nm">${esc(o.name)}</span><span class="pr">${esc(o.priceText || _('app.onRequest'))}</span><a href="${wa(T_REQ(DAT(o.id)))}" target="_blank" rel="noopener">${esc(_('app.ask'))}</a></div>`).join('');
     const form = $('#calcForm');
     function calc() {
       const m = mainOpts.find(x => x.id === form.main.value);
@@ -81,11 +83,11 @@
       form.querySelectorAll('input[name=club]:checked').forEach(i => { const c = club(i.value); items.push([c.name, c.price]); });
       const sum = items.reduce((a, b) => a + b[1], 0);
       $('#calcSum').textContent = fmt(sum);
-      $('#calcList').innerHTML = items.map(([n, p]) => `<li><span>${esc(n)}</span><b>${fmt(p)} ₸</b></li>`).join('') || '<li>Ничего не выбрано</li>';
+      $('#calcList').innerHTML = items.map(([n, p]) => `<li><span>${esc(n)}</span><b>${fmt(p)} ₸</b></li>`).join('') || `<li>${esc(_('app.calc.empty'))}</li>`;
       const btn = $('#calcWa');
-      btn.href = items.length ? wa(`Здравствуйте! Хочу уточнить стоимость в UNICUM: ${items.map(x => x[0]).join(', ')}. Ориентировочная сумма по сайту: ${fmt(sum)} ₸. Подскажите, пожалуйста, актуальные цены и свободные места.`) : wa(T_GENERAL);
+      btn.href = items.length ? wa(_('app.wa.calc', { items: items.map(x => x[0]).join(', '), sum: fmt(sum) })) : wa(T_GENERAL());
       btn.target = '_blank'; btn.rel = 'noopener';
-      const sh = $('#calcShare'); sh.hidden = !items.length; sh.href = share(`Посчитали месяц занятий в детском центре UNICUM: ${items.map(x => `${x[0]} — ${fmt(x[1])} ₸`).join(', ')}. Итого ${fmt(sum)} ₸ в месяц (по прайсу центра, точную цену уточняют).`);
+      const sh = $('#calcShare'); sh.hidden = !items.length; sh.href = share(_('app.share.calc', { items: items.map(x => `${x[0]} — ${fmt(x[1])} ₸`).join(', '), sum: fmt(sum) }));
     }
     form.addEventListener('change', calc); calc();
 
@@ -101,10 +103,10 @@
       if (step > 2) return renderRes();
       const s = Q.steps[step];
       const optsHtml = (list, key) => `<div class="q-opts" role="group">${list.map(o => `<button type="button" class="q-opt${o.wide ? ' wide' : ''}" data-k="${key}" data-v="${o.v}" aria-pressed="${A[key] === o.v}"><b>${esc(o.t)}</b>${o.s ? `<small>${esc(o.s)}</small>` : ''}</button>`).join('')}</div>`;
-      card.innerHTML = `<div class="q-top"><span>Шаг ${step + 1} из 3</span><span>${esc(s.label)}</span></div><div class="bar"><i style="width:${(step + 1) / 3 * 100}%"></i></div>
+      card.innerHTML = `<div class="q-top"><span>${esc(_('app.quiz.step', { n: step + 1 }))}</span><span>${esc(s.label)}</span></div><div class="bar"><i style="width:${(step + 1) / 3 * 100}%"></i></div>
         <p class="q-title">${esc(s.title)}</p>${optsHtml(s.options, s.id)}
         ${step === 2 && A.goal === 'prep' ? `<p class="q-sub">${esc(langOpts.title)}</p>${optsHtml(langOpts.options, 'lang')}` : ''}
-        <div class="q-nav"><button type="button" class="btn ghost" id="qBack" ${step === 0 ? 'disabled' : ''}>Назад</button><button type="button" class="btn main" id="qNext" ${stepValid() ? '' : 'disabled'}>${step === 2 ? 'Показать результат' : 'Дальше'}</button></div>`;
+        <div class="q-nav"><button type="button" class="btn ghost" id="qBack" ${step === 0 ? 'disabled' : ''}>${esc(_('app.quiz.back'))}</button><button type="button" class="btn main" id="qNext" ${stepValid() ? '' : 'disabled'}>${esc(step === 2 ? _('app.quiz.show') : _('app.quiz.next'))}</button></div>`;
     }
     card.addEventListener('click', e => {
       const o = e.target.closest('.q-opt');
@@ -125,32 +127,32 @@
     function renderRes() {
       const key = decide(), R = Q.results[key]; const t = A.time;
       let title = R.title, items = [...R.items], price = R.price, period = R.period, slot = '', clubs = '';
-      if (key === 'prep') title += `, группа на ${A.lang === 'kk' ? 'казахском' : 'русском'} языке`;
+      if (key === 'prep') title = _(A.lang === 'kk' ? 'app.res.prepKk' : 'app.res.prepRu', { title });
       if (key === 'minisad') {
         const g = A.age === '3-4' ? 'g34' : A.age === '4-5' ? 'g45' : null;
-        title += A.age === '2-3' ? ' для детей 2–3 лет' : A.age === '5-7' ? ' для детей 5+ лет' : `, группа ${A.age.replace('-', '–')} ${A.age === '3-4' ? 'года' : 'лет'}`;
-        slot = g ? `Занятия: 09:00–13:00, дополнительное занятие 13:00–13:40. <a href="#schedule" data-group="${g}">Смотреть расписание группы</a>` : 'Расписание этой группы уточним в WhatsApp.';
-        if (t === 'evening') slot += ' Занятия мини-сада проходят в первой половине дня.';
+        title = _('app.res.age' + A.age.replace('-', ''), { title });
+        slot = g ? `${esc(_('app.res.slotMini'))} <a href="#schedule" data-group="${g}">${esc(_('app.res.slotMiniLink'))}</a>` : esc(_('app.res.slotOther'));
+        if (t === 'evening') slot += ' ' + esc(_('app.res.miniEvening'));
       }
-      if (key === 'prep') { slot = `Занятия: 09:00–12:00, клубы 12:30–13:30. <a href="#schedule" data-group="prep">Смотреть расписание</a>`; if (t === 'evening') slot += ' Основные занятия — утром, вечером можно добавить кружок.'; }
+      if (key === 'prep') { slot = `${esc(_('app.res.slotPrep'))} <a href="#schedule" data-group="prep">${esc(_('app.res.slotPrepLink'))}</a>`; if (t === 'evening') slot += ' ' + esc(_('app.res.prepEvening')); }
       if (key === 'clubs' || key === 'school') {
         const ids = Q.clubsByTime[t] || Q.clubsByTime.any;
         const h = x => +x.slice(0, 2) + +x.slice(3, 5) / 60;
         const timeFilter = c => t === 'evening' ? c.time.filter(x => h(x) >= 17.5) : t === 'morning' ? c.time.filter(x => h(x) < 13) : t === 'day' ? c.time.filter(x => h(x) >= 13 && h(x) < 17.5) : c.time;
-        clubs = `<ul class="res-clubs">${ids.map(club).map(c => `<li><b>${esc(c.name)}</b><span>${timeFilter(c)[0] || c.time[0] || 'время уточняйте'} · ${c.price ? fmt(c.price) + ' ₸' : esc(c.priceText || 'по запросу')}</span></li>`).join('')}</ul><p class="note">${esc(Q.clubsNote)}.</p>`;
+        clubs = `<ul class="res-clubs">${ids.map(club).map(c => `<li><b>${esc(c.name)}</b><span>${timeFilter(c)[0] || c.time[0] || esc(_('app.timeAskShort'))} · ${c.price ? fmt(c.price) + ' ₸' : esc(c.priceText || _('app.onRequest'))}</span></li>`).join('')}</ul><p class="note">${esc(Q.clubsNote)}.</p>`;
       }
-      if (key === 'school') clubs += `<p class="res-slot">Продлёнка: после школы делаем домашние задания вместе с педагогом. Цену и время уточним в WhatsApp.</p>`;
+      if (key === 'school') clubs += `<p class="res-slot">${esc(_('app.res.prodlenka'))}</p>`;
       const ageT = opt('age', A.age).t, goalT = opt('goal', A.goal).t, timeO = opt('time', A.time), timeT = timeO.t + (timeO.s ? ` (${timeO.s})` : '');
-      const msg = `Здравствуйте! Хочу записаться на пробное в UNICUM. Возраст ребёнка: ${ageT}. Цель: ${goalT}. Удобное время: ${timeT}. Рекомендованная программа: ${title}. Подскажите, пожалуйста, свободные места.`;
-      card.innerHTML = `<div class="res"><div class="q-top"><span>Готово</span><span>${esc(ageT)} · ${esc(goalT.toLowerCase())} · ${esc(timeO.t.toLowerCase())}</span></div><div class="bar"><i style="width:100%"></i></div>
-        <span class="tag">Мы рекомендуем начать с</span><h3>${esc(title)}</h3>
+      const msg = _('app.wa.quiz', { age: ageT, goal: goalT, time: timeT, title });
+      card.innerHTML = `<div class="res"><div class="q-top"><span>${esc(_('app.res.done'))}</span><span>${esc(ageT)} · ${esc(goalT.toLowerCase())} · ${esc(timeO.t.toLowerCase())}</span></div><div class="bar"><i style="width:100%"></i></div>
+        <span class="tag">${esc(_('app.res.recommend'))}</span><h3>${esc(title)}</h3>
         ${items.length ? `<ul class="ticks">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}${clubs}
-        ${price ? `<div class="res-price"><span>${esc(period)}</span><b>${fmt(price)} ₸</b></div><p class="res-note">по прайсу центра, актуальную цену уточняйте</p>` : key === 'prodlenka' ? `<div class="res-price"><span>${esc(period)}</span><b>по запросу</b></div>` : ''}
+        ${price ? `<div class="res-price"><span>${esc(period)}</span><b>${fmt(price)} ₸</b></div><p class="res-note">${esc(_('app.res.priceNote'))}</p>` : key === 'prodlenka' ? `<div class="res-price"><span>${esc(period)}</span><b>${esc(_('app.onRequest'))}</b></div>` : ''}
         ${slot ? `<p class="res-slot">${slot}</p>` : ''}
-        <a class="btn main" href="${wa(msg)}" target="_blank" rel="noopener">Записаться на пробное в WhatsApp</a>
-        <a class="btn sec" href="#prices" id="toCalc">Посчитать вместе с кружками</a>
-        <a class="share" href="${share(`Посмотри, что подобрали ребёнку в детском центре UNICUM: ${title}${price ? `, ${fmt(price)} ₸ ${period}` : ''}.`)}" target="_blank" rel="noopener">Поделиться с мужем или женой</a>
-        <button type="button" class="again">Пройти заново</button></div>`;
+        <a class="btn main" href="${wa(msg)}" target="_blank" rel="noopener">${esc(_('app.res.enroll'))}</a>
+        <a class="btn sec" href="#prices" id="toCalc">${esc(_('app.res.toCalc'))}</a>
+        <a class="share" href="${share(price ? _('app.share.resPrice', { title, price: fmt(price), period }) : _('app.share.res', { title }))}" target="_blank" rel="noopener">${esc(_('app.res.share'))}</a>
+        <button type="button" class="again">${esc(_('app.res.again'))}</button></div>`;
       card.querySelectorAll('[data-group]').forEach(a => a.addEventListener('click', () => { gId = a.dataset.group; renderS(); }));
       $('#toCalc').addEventListener('click', () => {
         const m = key === 'prep' ? 'prep' : key === 'minisad' ? 'minisad' : 'none';
@@ -158,5 +160,5 @@
       });
     }
     renderQ();
-  }).catch(() => { $('#quizCard').innerHTML = '<p>Не удалось загрузить данные. <a data-wa="general" href="#">Напишите нам в WhatsApp</a></p>'; linkWa($('#quizCard')); });
+  }).catch(() => { $('#quizCard').innerHTML = `<p>${esc(_('app.err.load'))} <a data-wa="general" href="#">${esc(_('app.err.wa'))}</a></p>`; linkWa($('#quizCard')); });
 })();
