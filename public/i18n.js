@@ -9,7 +9,25 @@
   const I = window.I18N = { lang: 'ru', ru: {}, dict: {}, rev: new Map() };
 
   const params = new URLSearchParams(location.search);
-  I.lang = params.get('lang') === 'kk' ? 'kk' : 'ru';
+  // язык: ?lang=kk|ru → сохранённый выбор (localStorage) → русский
+  const KEY = 'unicum-lang';
+  const store = { get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} } };
+  const q = params.get('lang');
+  if (q === 'kk' || q === 'ru') store.set(q);
+  I.lang = (q === 'kk' || q === 'ru' ? q : store.get()) === 'kk' ? 'kk' : 'ru';
+  // переключатель РУ / ҚАЗ в шапке
+  const initSwitch = () => {
+    const box = document.getElementById('lang'); if (!box) return;
+    box.setAttribute('aria-label', 'Тіл / Язык');
+    box.querySelectorAll('button[data-lang]').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.lang === I.lang));
+      b.addEventListener('click', () => {
+        if (b.dataset.lang === I.lang) return;
+        store.set(b.dataset.lang);
+        const u = new URL(location.href); u.searchParams.delete('lang'); history.replaceState(null, '', u.toString()); location.reload();
+      });
+    });
+  };
 
   I.t = (key, vars) => {
     let s = I.dict[key] ?? I.ru[key] ?? key;
@@ -84,5 +102,6 @@
     }
     document.documentElement.lang = I.lang === 'kk' ? 'kk' : 'ru';
     I.apply(document.documentElement);
+    initSwitch();
   })();
 })();
