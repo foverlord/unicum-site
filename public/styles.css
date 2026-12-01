@@ -147,7 +147,7 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:800;font-size:17p
 .c-grid{display:grid;gap:24px}
 .c-list{list-style:none;padding:0;margin:16px 0;display:grid;gap:12px}.c-list b{display:block;font-size:13px;color:var(--soft)}
 .entrance{margin:16px 0 0;max-width:320px}.entrance img{border-radius:18px}
-.map iframe{width:100%;height:340px;border:0;border-radius:var(--r);display:block}
+.map .map-box{width:100%;height:340px;border-radius:var(--r);display:block}
 /* footer */
 .foot{background:var(--navy);color:#fff;padding:36px 0 96px}
 .f-in{display:grid;gap:16px}.f-brand{display:flex;gap:12px;align-items:center}.f-brand img{border-radius:50%;box-shadow:0 0 0 2px var(--yellow)}
@@ -175,7 +175,7 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:800;font-size:17p
   .calc{grid-template-columns:1.4fr 1fr;align-items:start}.total{position:sticky;top:84px}
   .opts{grid-template-columns:1fr 1fr}.req{grid-template-columns:1fr}
   .t-grid{grid-template-columns:repeat(4,1fr)}
-  .c-grid{grid-template-columns:1fr 1fr;align-items:start}.map iframe{height:520px}
+  .c-grid{grid-template-columns:1fr 1fr;align-items:start}.map .map-box{height:520px}
   .f-in{grid-template-columns:1.2fr 1fr;align-items:start}
   .days{display:none}.chips-only{display:none}
   .week{display:grid;grid-template-columns:110px repeat(5,1fr);border:1px solid var(--line);border-radius:18px;overflow:hidden}
@@ -213,9 +213,9 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:800;font-size:17p
 .contacts .entrance img{border-radius:12px;width:150px;height:auto}
 .contacts .entrance figcaption{margin:0;font-weight:500;font-size:15px}.contacts .entrance figcaption b{display:block;font-size:13px;color:var(--soft);margin-bottom:2px}
 .c-cta{display:grid;gap:10px}.c-cta .btn{width:100%}
-.map{min-height:340px}.map iframe{height:100%;min-height:340px}
+.map{min-height:340px}.map .map-box{height:100%;min-height:340px}
 @media (min-width:600px){.contacts .c-list{grid-template-columns:1fr 1fr}.contacts .c-list .c-wide{grid-column:1/-1}.c-cta{grid-template-columns:1fr 1fr}}
-@media (min-width:1024px){.contacts .c-grid{grid-template-columns:1fr 1.15fr;align-items:stretch}.map iframe{height:100%;min-height:0}}
+@media (min-width:1024px){.contacts .c-grid{grid-template-columns:1fr 1.15fr;align-items:stretch}.map .map-box{height:100%;min-height:0}}
 /* new blocks 2026-11-30 */
 .tl{list-style:none;padding:0;margin:20px 0 0;position:relative}
 .tl:before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line)}
@@ -263,3 +263,16 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:800;font-size:17p
 .lang button[aria-pressed=true]{background:var(--yellow);color:var(--navy)}
 .lang button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 
+
+/* карта (Leaflet + OpenStreetMap) */
+.map-box{position:relative;z-index:0;overflow:hidden;background:#e6edf1;border:1px solid var(--line);font-family:inherit}
+.map-fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--blue);font-weight:700;text-decoration:underline}
+.map-box.ready .map-fallback{display:none}
+.map-box .leaflet-control-attribution{font-size:11px;background:rgba(255,255,255,.85)}
+.map-box.ready .leaflet-bar a{width:40px;height:40px;line-height:40px;font-size:20px;color:var(--navy)}
+.map-pin{background:none;border:0}
+.pin{position:relative;width:56px;height:72px;filter:drop-shadow(0 4px 4px rgba(2,41,59,.35))}
+.pin svg{display:block;width:56px;height:72px}
+.pin img{position:absolute;left:10px;top:9px;width:36px;height:36px;border-radius:50%;display:block}
+.map-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1000;max-width:80%;text-align:center;background:rgba(2,41,59,.88);color:#fff;font-weight:700;font-size:14px;line-height:1.3;padding:10px 16px;border-radius:14px;opacity:0;transition:opacity .25s;pointer-events:none}
+.map-hint.show{opacity:1}

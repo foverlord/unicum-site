@@ -377,5 +377,9 @@
  "app.res.share": "Жұбайыңызбен бөлісу",
  "app.res.again": "Қайта өту",
  "app.err.load": "Деректер жүктелмеді.",
- "app.err.wa": "Бізге WhatsApp-қа жазыңыз"
+ "app.err.wa": "Бізге WhatsApp-қа жазыңыз",
+ "app.map.zoomIn": "Картаны үлкейту",
+ "app.map.zoomOut": "Картаны кішірейту",
+ "app.map.pin": "UNICUM картада: Астана, пр. Мәңгілік Ел, 41/3",
+ "app.map.hint": "Картаны екі саусақпен жылжытыңыз"
 }

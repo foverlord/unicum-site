@@ -350,7 +350,9 @@
         </div>
       </div>
       <div class="map">
-        <iframe title="Карта: Астана, пр. Мәңгілік Ел, 41/3" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=71.4214%2C51.0988%2C71.4334%2C51.1045&amp;layer=mapnik&amp;marker=51.10166%2C71.42741"></iframe>
+        <div class="map-box" id="map" role="region" aria-label="Карта: Астана, пр. Мәңгілік Ел, 41/3" data-lat="51.10166" data-lng="71.42741" data-z="17">
+          <a class="map-fallback" href="https://www.openstreetmap.org/?mlat=51.10166&amp;mlon=71.42741#map=17/51.10166/71.42741" target="_blank" rel="noopener">OpenStreetMap</a>
+        </div>
         <!-- TODO: уточнить — точка на карте по геокодеру OSM, сверить с 2ГИС -->
       </div>
     </div>
@@ -382,5 +384,6 @@
 <script src="i18n.js"></script>
 <script src="config.js"></script>
 <script src="app.js" defer></script>
+<script src="map.js" defer></script>
 </body>
 </html>
