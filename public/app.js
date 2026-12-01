@@ -160,3 +160,8 @@
     renderQ();
   }).catch(() => { $('#quizCard').innerHTML = '<p>Не удалось загрузить данные. <a data-wa="general" href="#">Напишите нам в WhatsApp</a></p>'; linkWa($('#quizCard')); });
 })();
+(() => { const t = document.querySelector('.cs-t'); if (!t) return; const p = document.querySelector('.cs-prev'), n = document.querySelector('.cs-next');
+  const upd = () => { p.hidden = t.scrollLeft < 8; n.hidden = t.scrollLeft + t.clientWidth > t.scrollWidth - 8; };
+  const go = d => t.scrollBy({ left: d * (t.clientWidth * 0.8), behavior: 'smooth' });
+  p.addEventListener('click', () => go(-1)); n.addEventListener('click', () => go(1));
+  t.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd(); })();
